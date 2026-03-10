@@ -14,3 +14,15 @@
 // 매개변수의 타입 및 순서가 다르면 오버로딩 가능
 // 변환 타입은 인정하지 않음.
 // 메서드 시그니처 = 메서드 이름 + 매개변수 타입(순서)
+
+// 문제: ArrayStats를 메서드로 분리해서 합/평균/최솟값/최댓값/최댓값 인덱스 출력
+// 메서드 분리 목록:
+    readNumbers(sc, n) -> int[]
+    sum(numbers) -> int
+    average(sum, n) -> double
+    min(numbers) -> int
+    max(numbers) -> int
+    maxIndex(numbers) -> int
+    printResult(...) -> void
+
+// main은 “입력 -> 계산 호출 -> 출력”만 남기기
