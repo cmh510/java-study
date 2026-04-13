@@ -1,10 +1,10 @@
 package lang.immutable.test;
 
-public class ImmuableMyDateMain {
+public class ImmutableMyDateMain {
 
     public static void main(String[] args) {
-        ImmuableMyDate date1 = new ImmuableMyDate(2024, 1, 1);
-        ImmuableMyDate date2 = date1;
+        ImmutableMyDate date1 = new ImmutableMyDate(2024, 1, 1);
+        ImmutableMyDate date2 = date1;
         System.out.println("date1 = " + date1);
         System.out.println("date2 = " + date2);
 
