@@ -43,7 +43,7 @@
 ### 인터페이스
 인터페이스는 구현 클래스가 지켜야 할 규칙을 정의하는 타입
 
-```
+```java
 public interface InterfaceAnimal {
     void sound();
     void move();
@@ -61,7 +61,7 @@ public interface InterfaceAnimal {
 인터페이스의 멤버 변수
 인터페이스의 필드는 기본적으로 `public static final`이다.
 
-```
+```java
 public interface InterfaceAnimal {
     double MY_PI = 3.14; // public static final double MY_PI = 3.14;
 }
@@ -87,7 +87,7 @@ public interface InterfaceAnimal {
 `class Dog implements InterfaceA, InterfaceB {}`
 
 ## 4. 예제 코드
-```
+```java
 abstract class AbstractAnimal {
     public abstract void sound();
 }
