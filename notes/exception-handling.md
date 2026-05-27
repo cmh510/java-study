@@ -1,144 +1,326 @@
-// 자바 예외 처리1 - 예외 계층
-// 자바는 프로그램 실행 중에 발생할 수 있는 예상치 못한 상황, 즉 예외(Exception)를 처리하기 위한 메커니즘을 제공한다.
-// 이는 프로그램의 안정성과 신뢰성을 높이는 데 중요한 역할을 한다.
+# 자바 예외 처리와 예외 계층
 
-// 자바의 예외 처리 키워드
-// try, catch, finally, throw, throws
+## 1. 한 줄 요약
 
-// 예외를 다루기 위한 예외 처리용 객체들을 제공한다.
-// Object: 자바에서 기본형을 제외한 모든 것의 객체다. 예외도 객체이다.
-    // 모든 객체의 최상위 부모는 Object이므로 예외의 최상위 부모도 Object이다.
-// Throwable: 최상위 예외이다. 하위에 Exception과 Error가 있다.
-// Error: 메모리 부족이나 심각한 시스템 오류와 같이 애플리케이션에서 복구가 불가능한 시스템 예외이다.
-    // 애플리케이션 개발자는 이 예외를 잡으려고 해서는 안된다.
-// Exception 체크 예외
-    // 애플리케이션 로직에서 사용할 수 있는 실질적인 최상위 예외이다.
-    // Exception과 그 하위 예외는 모두 컴파일러가 체크하는 체크 예외이다. 단 RuntimeException은 예외로 한다.
-// RuntimeException: 언체크 예외, 런타임 예외
-    // 컴파일러가 체크 하지 않는 언체크 예외이다.
-    // RuntimeException과 그 자식 예외는 모두 언체크 예외이다.
-    // RuntimeException의 이름을 따라서 RuntimeException과 그 하위 언체크 예외를 런타임 예외라고 많이 부른다.
+예외 처리는 프로그램 실행 중 발생한 문제를 잡아서 처리하거나, 처리할 수 없는 경우 밖으로 던지는 자바의 오류 처리 방식이다.
 
-// 체크 예외 vs 언체크 예외(런타임 제외)
-// 체크 예외는 발생한 예외를 개발자가 명시적으로 처리해야 한다. 그렇지 않으면 컴파일 오류가 발생한다.
-// 언체크 예외는 개발자가 발생한 예외를 명시적으로 처리하지 않아도 된다.
-// 체크 예외: 예외를 잡아서 처리하지 않으면 항상 throws 키워드를 사용해서 던지는 예외를 선언해야 한다.
-// 언체크 예외: 체크 예외와 기본적으로 동일하다.
-    // 차이가 있다면 예외를 던지는 throws를 선언하지 않고, 생략할 수 있다. 생략한 경우 자동으로 예외를 던진다.
+## 2. 왜 필요한가?
 
-// 주의
-// 상속 관계에서 부모 타입은 자식을 담을 수 있다. 이 개념이 예외 처리에도 적용이 된다. 상위 예외를 catch로 잡으면 그 하위 예외까지 함께 잡는다.
-// 따라서 애플리케이션 로직에서는 Throwable 예외를 잡으면 안되는데, 앞서 이야기한 잡으면 안되는 Error 예외도 함께 잡을 수 있기 때문이다.
-// 애플리케이션 로직은 이런 이유로 Exception부터 필요한 예외로 생각하고 잡으면 된다.
+- 프로그램 실행 중에는 파일 없음, 네트워크 오류, 잘못된 입력, 데이터 전송 실패 같은 예상치 못한 상황이 발생할 수 있다.
+- 예외 처리를 사용하면 이런 상황에서도 프로그램이 갑자기 종료되지 않도록 흐름을 제어하고, 필요한 마무리 작업을 안정적으로 수행할 수 있다.
 
-// 예외 기본 규칙
-// 예외가 발생하면 잡아서 처리하거나, 처리할 수 없으면 밖으로 던져야한다.
-// 예외를 잡거나 던질 때 지정한 예외뿐만 아니라 그 예외의 자식들도 함께 처리할 수 있다.
-    // 예를 들어서 Exception을 catch로 잡으면 그 하위 예외들도 모두 잡을 수 있다.
-    // 예를 들어서 Exception을 throws로 던지면 그 하위 예외들도 모두 던질 수 있다.
-// 참고: 예욀르 처리하지 못하고 계속 던지면 어떻게 될까?
-    // 자바 main() 밖으로 예외를 던지면 예외 로그를 출력하면서 시스템이 종료된다.
+## 3. 예외 처리 키워드
 
-// 언체크 예외의 장단점
-// 언체크 예외는 예외를 잡아서 처리할 수 없을 때, 예외를 밖으로 던지는 throws 예외를 생략할 수 있다.
-// 이것 때문에 장점과 단점이 동시에 존재한다.
-// 장점: 신경쓰고 싶지 않은 언체크 예외를 무시할 수 있다.
-// 체크 예외의 경우 처리할 수 없는 예외를 밖으로 던지려면 항상 throws 예외를 선언해야 하지만, 언체크 예외는 이 부분을 생략할 수 있다.
-// 단점: 언체크 예외는 개발자가 실수로 예외를 누락할 수 있다. 반면에 체크 예외는 컴파일러를 통해 에외 누락을 잡아준다.
+자바 예외 처리에서 사용하는 주요 키워드는 다음과 같다.
 
-// 정리
-// 체크 예외와 언체크 예외의 차이는 에외를 처리할 수 없을 때 예외를 밖으로 던지는 부분에 있다.
-// 이 부분을 필수로 선언해야 하는가 생략할 수 있는가의 차이다.
+- `try`: 예외가 발생할 수 있는 코드를 작성한다.
+- `catch`: 발생한 예외를 잡아서 처리한다.
+- `finally`: 예외 발생 여부와 관계없이 실행할 마무리 코드를 작성한다.
+- `throw`: 예외 객체를 직접 발생시킨다.
+- `throws`: 메서드 밖으로 예외를 던질 수 있음을 선언한다.
 
-// 예외 처리 도입5 - finally
-// 자바는 어떤 경우라도 반드시 호출되는 finally 기능을 제공한다.
+```java
+try {
+    // 예외가 발생할 수 있는 코드
+} catch (Exception e) {
+    // 예외 처리 코드
+} finally {
+    // 마무리 코드
+}
+```
 
-    try {
-        // 정상 흐름
-    } catch (Exception e) {
-        // 예외 흐름
-    } finally {
-        // 반드시 호출해야 하는 마무리 흐름
-    }
-// try ~ catch ~ finally 구조는 정상 흐름, 예외 흐름, 마무리 흐름을 제공한다.
-// 여기서 try를 시작하기만 하면, finally 코드 블럭은 어떤 경우라도 반드시 호출된다.
-// 심지어 try, catch 안에서 잡을 수 없는 예외가 발생해도 finally는 반드시 호출된다.
+## 4. 예외 계층
 
-// 예외 계층
-// 예외를 단순히 오류 코드로 분류하는 것이 아니라, 예외를 계층화해서 다양하게 만들면 더 세밀하게 예외를 처리할 수 있다.
-// NetworkClientExceptionV3: NetworkClient에서 발생하는 모든 예외는 이 예외의 자식이다.
-    // ConnectExceptionV3: 연결 실패시 발생하는 예외이다. 내부에 연결을 시도하는 address를 보관한다.
-    // SendExceptionV3: 전송 실패시 발생하는 예외이다. 내부에 전송을 시도한 데이터인 sendData를 보관한다.
+자바의 예외도 객체이며, 최상위 부모는 `Object`이다.
 
-// 예외를 계층화하면 다음과 같은 장점이 있다.
-// 자바에서 예외는 객체이다. 따라서 부모 예외를 잡거나 던지면, 자식 예외도 함께 잡거나 던질 수 있다. 예를 들어서
-    // NetworkClientExceptionV3 예외를 잡으면 그 하위인 ConnectExceptionV3, SendExceptionV3 예외도 함께 잡을 수 있다.
-    // 특정 예외를 잡아서 처리하고 싶으면 ConnectExceptionV3, SendExceptionV3와 같은 하위 예외를 잡아서 처리하면 된다.
+```text
+Object
+ └─ Throwable
+     ├─ Error
+     └─ Exception
+         └─ RuntimeException
+```
 
-    try {
-        client.connect();
-        client.send(data);
-    } catch (ConnectExceptionV3 e) {
-        System.out.println("[연결 오류] 주소: " + e.getAddress() + ", 메시지: " + e.getMessage());
-    } catch (SendExceptionV3 e) {
-        System.out.println("[전송 오류] 전송 데이터: " + e.getSendData() + ", 메시지: " + e.getMessage());
-    } finally {
-        client.disconnect();
-    }
-// 활용
+### Throwable
 
-    try {
-        client.connect();
-        client.send(data);
-    } catch (ConnectExceptionV3 e) {        // 하위
-        System.out.println("[연결 오류] 주소: " + e.getAddress() + ", 메시지: " + e.getMessage());
-    } catch (NetworkClientExceptionV3 e) {  // 상위
-        System.out.println("[네트워크 오류] 메시지: " + e.getMessage());
-    } catch (Exception e) {                 // 최상위
-        System.out.println("[알 수 없는 오류] 메시지: " + e.getMessage());
-    } finally {
-        client.disconnect();
-    }
-// 여러 예외를 한 번에 잡는 기능
-// 다음과 같이 |를 사용해서 여러 예외를 한 번에 잡을 수 있다.
+`Throwable`은 예외 계층의 최상위 타입이다.
 
-    try {
-        client.connect();
-        client.send(data);
-    } catch (ConnectExceptionV3 | SendExceptionV3 e) {
-        System.out.println("[연결 또는 전송 오류] 주소: , 메시지: " + e.getMessage());
-    } finally {
-        client.disconnect();
-    }
+`Exception`과 `Error`는 모두 `Throwable`의 자식이다.
 
-// try-with-resources
-    // 애플리케이션에서 외부 자원을 사용하는 경우 반드시 외부 자원을 해제해야 한다.
-    // 따라서 finally 구문을 반드시 사용해야 한다.
-// try에서 외부 자원을 사용하고, try가 끝나면 외부 자원을 반납해야 하는 패턴이 반복되면서
-// 자바에서는 Try with resources라는 편의 기능을 자바 7에서 도입했다.
-// 이름 그대로 try 에서 자원을 함께 사용한다는 뜻이고 여기서 자원은 try가 끝나면 반드시 종료해서 반납해야 하는 외부 자원을 뜻한다.
-// 이 기능을 사용하려면 먼저 AutoCloseable 인터페이스를 구현해야 한다.
+### Error
 
-    package java.lang;
+`Error`는 메모리 부족, JVM 문제처럼 애플리케이션에서 복구하기 어려운 심각한 시스템 오류를 의미한다.
 
-    public interface AutoCloseable {
-        void close() throws Exception;
-    }
-// 이 인터페이스를 구현하면 Try with resources를 사용할 때 try가 끝나는 시점에 close()가 자동으로 호출된다.
-// 다음과 같이 Try with resources 구문을 사용하면 된다.
+일반적인 애플리케이션 로직에서는 `Error`를 잡아서 처리하려고 하면 안 된다.
 
-    try(Resource resource = new Resource()) {
-        // 리소스를 사용하는 코드
-    }
+### Exception
 
-// Try with resources 장점
-// 리소스 누수 방지
-    // 모든 리소스가 제대로 닫히도록 보장한다. 실수로 finally 블록을 적지 않거나,
-    // finally 블록 안에서 자원 해제 코드를 누락하는 문제들을 예방할 수 있다.
-// 코드 간결성 및 가독성 향상
-    // 명시적인 close() 호출이 필요 없어 코드가 더 간결하고 읽기 쉬워진다.
-// 스코프 범위 한정
-    // 예를 들어 리소스로 사용되는 client 변수의 스코프가 try 블럭 안으로 한정된다. 따라서 코드 유지보수가 더 쉬워진다.
-// 조금 더 빠른 자원 해제
-    // 기존에는 try -> catch -> finally로 catch 이후에 자원을 반납했다.
-    // Try with resources 구분은 try 블럭이 끝나면 즉시 close()를 호출한다.
+`Exception`은 애플리케이션 로직에서 사용할 수 있는 실질적인 최상위 예외이다.
+
+`Exception`과 그 하위 예외는 기본적으로 체크 예외이다.  
+단, `RuntimeException`과 그 하위 예외는 언체크 예외이다.
+
+### RuntimeException
+
+`RuntimeException`은 컴파일러가 예외 처리를 강제하지 않는 언체크 예외이다.
+
+`RuntimeException`과 그 자식 예외를 런타임 예외라고도 부른다.
+
+## 5. 체크 예외와 언체크 예외
+
+### 체크 예외
+
+체크 예외는 컴파일러가 예외 처리를 강제하는 예외이다.
+
+예외를 직접 처리하지 않으면 `throws`로 밖으로 던져야 한다.
+
+```java
+public void call() throws Exception {
+    throw new Exception("체크 예외 발생");
+}
+```
+
+처리하지도 않고 던지지도 않으면 컴파일 오류가 발생한다.
+
+### 언체크 예외
+
+언체크 예외는 컴파일러가 예외 처리를 강제하지 않는 예외이다.
+
+`throws`를 생략해도 자동으로 밖으로 던져질 수 있다.
+
+```java
+public void call() {
+    throw new RuntimeException("언체크 예외 발생");
+}
+```
+
+정리하면:
+
+```text
+체크 예외 = 처리하거나 throws로 선언해야 한다.
+언체크 예외 = 처리하지 않아도 컴파일 오류가 나지 않는다.
+```
+
+언체크 예외의 장점은 처리할 수 없는 예외를 매번 `throws`로 선언하지 않아도 된다는 점이다.
+
+단점은 개발자가 실수로 예외 처리를 놓쳐도 컴파일러가 알려주지 않는다는 점이다.
+
+## 6. 예외 기본 규칙
+
+예외가 발생하면 두 가지 중 하나를 해야 한다.
+
+```text
+1. 잡아서 처리한다.
+2. 처리할 수 없으면 밖으로 던진다.
+```
+
+예외를 잡거나 던질 때는 지정한 예외뿐 아니라 그 자식 예외도 함께 처리된다.
+
+```java
+catch (Exception e) {
+    // Exception의 하위 예외도 함께 잡힌다.
+}
+```
+
+주의할 점은 상위 예외를 먼저 잡으면 하위 예외를 따로 잡을 수 없다는 것이다.
+
+```java
+try {
+    // 예외 발생 가능 코드
+} catch (Exception e) {
+    // 상위 예외
+} catch (RuntimeException e) {
+    // 오류: 이미 Exception에서 잡힌다.
+}
+```
+
+따라서 구체적인 하위 예외를 먼저 잡고, 상위 예외는 나중에 잡아야 한다.
+
+```java
+try {
+    // 예외 발생 가능 코드
+} catch (RuntimeException e) {
+    // 하위 예외
+} catch (Exception e) {
+    // 상위 예외
+}
+```
+
+`Throwable`을 잡으면 `Error`까지 함께 잡을 수 있으므로, 일반 애플리케이션 로직에서는 보통 `Exception`부터 필요한 예외만 잡는다.
+
+예외를 처리하지 못하고 계속 밖으로 던지면, 최종적으로 `main()` 밖까지 전달될 수 있다.  
+이 경우 예외 로그가 출력되고 프로그램이 종료된다.
+
+## 7. finally
+
+`finally`는 예외 발생 여부와 관계없이 실행되는 마무리 블록이다.
+
+```java
+try {
+    // 정상 흐름
+} catch (Exception e) {
+    // 예외 흐름
+} finally {
+    // 마무리 흐름
+}
+```
+
+`try`가 시작되면, 정상 종료되든 예외가 발생하든 `finally`는 실행된다.
+
+주로 다음과 같은 마무리 작업에 사용한다.
+
+- 연결 종료
+- 파일 닫기
+- 네트워크 자원 해제
+- 임시 상태 정리
+
+다만 `System.exit()` 호출, JVM 강제 종료, 프로세스 종료처럼 프로그램 자체가 강제로 종료되는 상황에서는 `finally`가 실행되지 않을 수 있다.
+
+외부 자원을 닫는 용도라면 Java 7 이후에는 `try-with-resources`를 더 많이 사용한다.
+
+## 8. 사용자 정의 예외와 예외 계층화
+
+예외도 객체이기 때문에 직접 예외 클래스를 만들 수 있다.
+
+예외를 계층화하면 상황별로 더 세밀하게 예외를 처리할 수 있다.
+
+```text
+NetworkClientException
+ ├─ ConnectException
+ └─ SendException
+```
+
+예를 들어 네트워크 관련 공통 예외를 부모로 두고, 연결 실패와 전송 실패를 하위 예외로 나눌 수 있다.
+
+```java
+try {
+    client.connect();
+    client.send(data);
+} catch (ConnectException e) {
+    System.out.println("[연결 오류] 메시지: " + e.getMessage());
+} catch (SendException e) {
+    System.out.println("[전송 오류] 메시지: " + e.getMessage());
+} finally {
+    client.disconnect();
+}
+```
+
+특정 예외는 따로 처리하고, 나머지는 상위 예외로 묶어서 처리할 수도 있다.
+
+```java
+try {
+    client.connect();
+    client.send(data);
+} catch (ConnectException e) {
+    System.out.println("[연결 오류] 메시지: " + e.getMessage());
+} catch (NetworkClientException e) {
+    System.out.println("[네트워크 오류] 메시지: " + e.getMessage());
+} catch (Exception e) {
+    System.out.println("[알 수 없는 오류] 메시지: " + e.getMessage());
+} finally {
+    client.disconnect();
+}
+```
+
+## 9. 여러 예외를 한 번에 잡기
+
+`|`를 사용하면 여러 예외를 한 번에 잡을 수 있다.
+
+```java
+try {
+    client.connect();
+    client.send(data);
+} catch (ConnectException | SendException e) {
+    System.out.println("[연결 또는 전송 오류] 메시지: " + e.getMessage());
+} finally {
+    client.disconnect();
+}
+```
+
+단, 서로 부모-자식 관계인 예외를 멀티 catch로 함께 잡을 수는 없다.
+
+```java
+catch (NetworkClientException | ConnectException e) {
+    // 오류: ConnectException이 NetworkClientException의 자식이면 함께 잡을 수 없다.
+}
+```
+
+멀티 catch에서 잡은 예외 변수 `e`는 사실상 변경할 수 없는 값처럼 다뤄진다.  
+따라서 `e = new Exception()`처럼 다시 대입할 수 없다.
+
+## 10. try-with-resources
+
+외부 자원을 사용하는 경우 사용 후 반드시 자원을 해제해야 한다.
+
+예전에는 `finally`에서 직접 `close()`를 호출했다.
+
+Java 7부터는 `try-with-resources`를 사용해 자원을 자동으로 닫을 수 있다.
+
+이 기능을 사용하려면 자원이 `AutoCloseable` 인터페이스를 구현해야 한다.
+
+```java
+public interface AutoCloseable {
+    void close() throws Exception;
+}
+```
+
+사용 예시는 다음과 같다.
+
+```java
+try (Resource resource = new Resource()) {
+    // resource 사용
+}
+```
+
+`try` 블록이 끝나면 `resource.close()`가 자동으로 호출된다.
+
+장점:
+
+- 리소스 누수를 방지한다.
+- `finally`에서 직접 `close()`를 호출하지 않아도 된다.
+- 코드가 더 간결하고 읽기 쉬워진다.
+- 리소스 변수의 스코프가 `try` 블록 안으로 제한된다.
+- `try` 블록이 끝나는 즉시 자원을 해제한다.
+
+여러 자원을 함께 사용할 수도 있다.
+
+```java
+try (
+    Resource resource1 = new Resource();
+    Resource resource2 = new Resource()
+) {
+    // resource1, resource2 사용
+}
+```
+
+여러 자원을 사용하면 나중에 선언한 자원부터 먼저 닫힌다.
+
+```text
+resource2.close()
+resource1.close()
+```
+
+## 11. 헷갈린 점 / 주의할 점
+
+- 예외도 객체이며 예외 계층을 가진다.
+- `Error`는 애플리케이션에서 복구하기 어려운 시스템 오류이므로 보통 잡지 않는다.
+- `Exception`은 애플리케이션 로직에서 사용할 수 있는 실질적인 최상위 예외이다.
+- `RuntimeException`과 그 하위 예외는 언체크 예외이다.
+- 체크 예외는 처리하거나 `throws`로 선언해야 한다.
+- 언체크 예외는 `throws`를 생략할 수 있다.
+- 상위 예외를 `catch`하면 하위 예외도 함께 잡힌다.
+- `catch`는 하위 예외부터 작성하고 상위 예외를 나중에 작성해야 한다.
+- `Throwable`을 잡으면 `Error`까지 잡을 수 있으므로 일반 애플리케이션에서는 피하는 것이 좋다.
+- `finally`는 보통 예외 발생 여부와 관계없이 실행되지만, 프로그램이 강제로 종료되면 실행되지 않을 수 있다.
+- 외부 자원 해제에는 `try-with-resources`를 우선 고려한다.
+- 멀티 catch에서는 부모-자식 관계인 예외를 함께 잡을 수 없다.
+- `try-with-resources`에서 여러 자원을 사용하면 나중에 선언한 자원부터 먼저 닫힌다.
+
+## 12. 오늘의 결론
+
+- 예외 처리는 문제 상황을 잡아서 처리하거나 밖으로 던지는 방식이다.
+- 자바 예외는 `Throwable`, `Error`, `Exception`, `RuntimeException`의 계층 구조를 가진다.
+- 체크 예외와 언체크 예외의 핵심 차이는 예외 처리를 컴파일러가 강제하는지 여부이다.
+- 예외 계층을 잘 설계하면 공통 예외와 구체적인 예외를 나누어 처리할 수 있다.
+- `finally`는 마무리 작업에 사용할 수 있지만, 외부 자원 해제에는 `try-with-resources`가 더 적합한 경우가 많다.
+- 외부 자원은 반드시 해제해야 하며, 가능하면 `try-with-resources`를 사용한다.
