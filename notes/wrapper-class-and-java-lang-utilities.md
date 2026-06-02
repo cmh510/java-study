@@ -1,147 +1,349 @@
-// 래퍼 클래스
-// 기본형의 한계
-// 객체가 아님: 기본형 데이터는 객체가 아니기 때문에, 객체 지향 프로그래밍의 장점을 살리 수 없다.
-    // 추가로 객체 참조가 필요한 컬렉션 프레임워크를 사용할 수 없다. 그리고 제네릭도 사용할 수 없다.
-// null 값을 가질 수 없음: 기본형 데이터 타입은 null 값을 가질 수 없다.
+# 래퍼 클래스와 java.lang 유틸리티
 
-// 직접 만든 래퍼 클래스
-// int는 클래스가 아니지만, int 값을 가지고 클래스를 만들면 된다.
-// 특정 기본형을 감싸서 만드는 클래스를 래퍼 클래스라 한다.
+## 1. 한 줄 요약
 
-// 래퍼 클래스 - 자바 래퍼 클래스
-// 자바는 기본형에 대응하는 래퍼 클래스를 기본으로 제공한다.
-// byte -> Byte
-// short -> Short
-// int -> Integer
-// long -> Long
-// float -> Float
-// double -> Double
-// char -> Character
-// boolean -> Boolean
-// 자바가 제공하는 기본 래퍼 클래스는 다음과 같은 특징을 가지고 있다.
-    // 불변이다.
-    // equals로 비교해야 한다.
+래퍼 클래스는 기본형 값을 객체처럼 다룰 수 있게 감싸는 클래스이며, 컬렉션과 제네릭처럼 객체가 필요한 곳에서 기본형 값을 사용할 수 있게 해준다.
 
-    public class WrapperClassMain {
+## 2. 왜 필요한가?
 
-        public static void main(String[] args) {
-            Integer newInteger = new Integer(10);   // 미래에 삭제 예정, 대신에 valueOf()를 사용
-            Integer integerObj = Integer.valueOf(10);   // -128 ~ 127 자주 사용하는 숫자 값 재사용, 불변
-            Long longObj = Long.valueOf(100);
-            Double doubleObj = Double.valueOf(10.5);
-            System.out.println("newInteger = " + newInteger);
-            System.out.println("integerObj = " + integerObj);
-            System.out.println("longObj = " + longObj);
-            System.out.println("doubleObj = " + doubleObj);
-    
-            System.out.println("내부 값 읽기");
-            int intValue = integerObj.intValue();
-            System.out.println("intValue = " + intValue);
-            long longValue = longObj.longValue();
-            System.out.println("longValue = " + longValue);
-    
-            System.out.println("비교");
-            System.out.println("==: " + (newInteger == integerObj));
-            System.out.println("equals: " + (newInteger.equals(integerObj)));
-        }
-    }
-// 래퍼 클래스 생성 - 박싱
-// 기본형을 래퍼 클래스로 변경하는 것을 마치 박스에 물건을 넣은 것 같다고 해서 박싱(Boxing)이라 한다.
-// new Integer(10)은 직접 사용하면 안된다. 작동은 하지만, 향후 자바에서 제거될 예정이다.
-// 대시낭 Integer.valueOf(10)을 사용하면 된다.
-    // 내부에서 new Integer(10)을 사용해서 객체를 생성하고 돌려준다.
-// 추가로 Integer.valueOf()에는 성능 최적화 기능이 있다.
-// 개발자들이 일반적으로 사용하는 -128 ~ 127 범위의 Integer 클래스를 미리 생성해준다.
-// 해당 범위의 값을 조회하면 미리 생성된 Integer 객체를 반환한다. 해당 범위의 값이 없으면 new Integer()를 호출한다.
-    // 마치 문자열 풀과 비슷하게 자주 사용하는 숫자를 미리 생성해두고 재사용한다.
+- 자바의 기본형은 값 자체를 저장하므로 빠르고 단순하지만, 객체가 아니다.
+- 그래서 객체가 필요한 기능에서는 기본형을 그대로 사용할 수 없다.
+- 예를 들어 컬렉션 프레임워크와 제네릭은 참조형 타입을 사용해야 한다.
 
-// intValue() - 언박싱(Unboxing)
-// 래퍼 클래스에 들어있는 기본형 값을 다시 꺼내는 메서드이다.
-// 박스에 들어있는 물건을 꺼내는 것 같다고 해서 언박싱(Unboxing)이라 한다.
+```java
+// List<int> numbers = new ArrayList<>(); // 불가능
+List<Integer> numbers = new ArrayList<>(); // 가능
+```
 
-// 비교는 equals() 사용
-// 래퍼 클래스는 객체이기 때문에 == 비교를 하면 인스턴스의 참조값을 비교한다.
-// 래퍼 클래스는 내부의 값을 비교하도록 equals() 를 재정의 해두었다. 따라서 값을 비교하려면 equals()를 사용해야 한다.
+또한 기본형은 `null`을 가질 수 없다.
 
-// 참고로 래퍼 클래스는 객체를 그대로 출력해도 내부에 있는 값을 문자로 출력하도록 toString()을 재정의 해두었다.
+```java
+int value = null; // 컴파일 오류
+Integer value = null; // 가능
+```
 
-// 래퍼 클래스 - 오토 박싱
+값이 없음이라는 상태를 표현해야 할 때는 래퍼 클래스가 필요할 수 있다.
 
-    public class AutoboxingMain1 {
+## 3. 래퍼 클래스
 
-        public static void main(String[] args) {
-            // Primitive -> Wrapper
-            int value = 7;
-            Integer boxedValue = Integer.valueOf(value);
-    
-            // Wrapper -> Primitive
-            int unboxedValue = boxedValue.intValue();
-    
-            System.out.println("boxedValue = " + boxedValue);
-            System.out.println("unboxedValue = " + unboxedValue);
-        }
-    }
-// 박싱: valueOf()
-// 언박싱: xxxValue() (예: intValue(), doubleValue())
+특정 기본형 값을 감싸서 객체처럼 다룰 수 있게 만든 클래스를 래퍼 클래스라고 한다.
 
-    public class AutoboxingMain2 {
+자바는 기본형에 대응하는 래퍼 클래스를 제공한다.
 
-        public static void main(String[] args) {
-            // Primitive -> Wrapper
-            int value = 7;
-            Integer boxedValue = value; // 오토 박싱(Auto-boxing)
-    
-            // Wrapper -> Primitive
-            int unboxedValue = boxedValue;  // 오토 언박싱(Auto-Unboxing)
-    
-            System.out.println("boxedValue = " + boxedValue);
-            System.out.println("unboxedValue = " + unboxedValue);
-        }
-    }
-// 오토 박싱과 오토 언박싱은 컴파일러가 개발자 대신 valueOf, xxxValue() 등의 코드를 추가해주는 기능이다.
+| 기본형 | 래퍼 클래스 |
+|---|---|
+| `byte` | `Byte` |
+| `short` | `Short` |
+| `int` | `Integer` |
+| `long` | `Long` |
+| `float` | `Float` |
+| `double` | `Double` |
+| `char` | `Character` |
+| `boolean` | `Boolean` |
 
-// Integer boxedValue = value;  // 오토 박싱(Auto-boxing)
-// Integer boxedValue = Integer.valueOf(value); // 컴파일 단계에서 추가
+자바가 제공하는 래퍼 클래스는 다음 특징을 가진다.
 
-// int unboxedValue = boxedValue;   // 오토 언박싱(Auto-Unboxing)
-// int unboxedValue = boxedValue.intValue();    // 컴파일 단계에서 추가
+- 불변 객체이다.
+- 값을 비교할 때는 보통 `equals()`를 사용한다.
+- 내부 값을 출력하기 좋게 `toString()`이 재정의되어 있다.
 
-// 래퍼 클래스 - 주요 메서드와 성능
-// valueOf(): 래퍼 타입을 반환한다. 숫자, 문자열을 모두 지원한다.
-// parseInt(): 문자열을 기본형으로 반환한다.
-// compareTo(): 내 값과 인수로 넘어온 값을 비교한다. 내 값이 크면 1, 같으면 0, 내 값이 작으면 -1을 반환한다.
-// Integer.sum()., Integer.min(), Integer..max(), static 메서드이다. 간단한 덧셈, 작은 값, 큰 값 연산을 수행한다.
+## 4. 래퍼 클래스 생성과 박싱
 
-// parseInt() vs valueOf()
-// 원하는 타입에 맞게 메서드를 사용하면 된다.
-// valueOf("10")는 래퍼 타입을 반환한다.
-// parseInt("10")는 기본형을 반환한다.
-    //Long.parseLong()처럼 각 타입에 parseXxx()가 존재한다.
+기본형 값을 래퍼 클래스로 바꾸는 것을 박싱이라고 한다.
 
-// 래퍼 클래스 성능
-// 기본형 연산이 래퍼 클래스보다 대략 2배에서 5배 정도까지도 빠르다.
+```java
+int value = 10;
 
-// 기본형, 래퍼 클래스 어떤 것을 사용?
-// 기본형이든 래퍼 클래스든 왠만한 코드를 매우 빠르게 수행할 수 있다.
-// 일반적인 애플리케이션을 만드는 관점에서 보면 이런 부분을 최적화해도 사막의 모래알 하나 정도의 차이가 날 뿐이다.
-// CPU 연산을 아주 많이 수행하는 특수한 경우이거나
-// 수만~수십만 이상 연속해서 연산을 수행해야 하는 경우라면 기본형을 사용해서 최적화를 고려하자.
-// 그렇지 않은 일반적인 경우라면 코드를 유지보수하기 더 나은 것을 선택하면 된다.
+Integer integerObj = Integer.valueOf(value);
+```
 
-// 유지보수 vs 최적화
-// 유지보수 vs 최적화를 고려해야 하는 상황이라면 유지보수하기 좋은 코드를 먼저 고민해야 한다.
-// 최신 컴퓨터는 매우 빠르기 때문에 메모리 상에서 발생하는 연산을 몇 번 줄인다고해도 실질적인 도움이 되지 않는 경우가 많다.
+`new Integer(10)`도 과거에는 사용할 수 있었지만, 지금은 권장되지 않는다.
 
-// Class 클래스
-// 자바에서 Class 클래스는 클래스의 정보를 다루는데 사용된다.
-// Class 클래스의 주요 기능은 다음과 같다.
-// 타입 정보 얻기: 클래스의 이름, 슈퍼클래스, 인터페이스, 접근 제한자 등과 같은 정보를 조회할 수 있다.
-// 리플렉션: 클래스에 정의된 메서드, 필드, 생성자, 등을 조회하고
-    // 이들을 통해 객체 인스턴스를 생성하거나 메서드를 호출하는 등의 작업을 할 수 있다.
-// 동적 로딩과 생성: Class.forName() 메서드를 사용하여 클래스를 동적으로 로드하고
-    // newInstance() 메서드를 통해 새로운 인스턴스를 생성할 수 있다.
-// 애노테이션 처리: 클래스에 적용된 애노테이션(annotation)을 조회하고 처리하는 기능을 제공한다.
+```java
+Integer newInteger = new Integer(10); // 권장하지 않음
+```
 
-// Random 클래스
-// 랜덤의 경우 Math.random()을 사용해도 되지만 Random 클래스를 사용하면 더욱 다양한 랜덤값을 구할 수 있다.
-// 참고로 Math.random()도 내부에서는 Random 클래스를 사용한다.
+대신 `valueOf()`를 사용한다.
+
+```java
+Integer integerObj = Integer.valueOf(10);
+Long longObj = Long.valueOf(100);
+Double doubleObj = Double.valueOf(10.5);
+```
+
+`Integer.valueOf()`는 자주 사용하는 값 일부를 재사용할 수 있다.
+
+예를 들어 `Integer`는 보통 `-128 ~ 127` 범위의 값을 캐싱해서 재사용한다.
+
+```java
+Integer a = Integer.valueOf(10);
+Integer b = Integer.valueOf(10);
+
+System.out.println(a == b); // true일 수 있음
+```
+
+하지만 이 캐싱에 의존해서 `==`로 비교하면 안 된다. 값 비교는 `equals()`를 사용하는 것이 안전하다.
+
+## 5. 언박싱
+
+래퍼 클래스 안에 들어 있는 기본형 값을 다시 꺼내는 것을 언박싱이라고 한다.
+
+```java
+Integer integerObj = Integer.valueOf(10);
+
+int intValue = integerObj.intValue();
+```
+
+타입별로 값을 꺼내는 메서드가 있다.
+
+```java
+int intValue = integerObj.intValue();
+long longValue = longObj.longValue();
+double doubleValue = doubleObj.doubleValue();
+```
+
+정리하면:
+
+```text
+박싱 = 기본형 -> 래퍼 클래스
+언박싱 = 래퍼 클래스 -> 기본형
+```
+
+## 6. 래퍼 클래스 비교
+
+래퍼 클래스는 객체이므로 `==`는 참조값을 비교한다.
+
+```java
+Integer a = Integer.valueOf(1000);
+Integer b = Integer.valueOf(1000);
+
+System.out.println(a == b);      // false일 수 있음
+System.out.println(a.equals(b)); // true
+```
+
+래퍼 클래스는 내부 값을 비교하도록 `equals()`를 재정의해두었다.
+
+따라서 값 비교에는 `equals()`를 사용한다.
+
+```java
+Integer a = Integer.valueOf(10);
+Integer b = Integer.valueOf(10);
+
+System.out.println(a.equals(b)); // true
+```
+
+참고로 래퍼 클래스는 `toString()`도 재정의되어 있어서 객체를 출력하면 내부 값이 문자열로 출력된다.
+
+```java
+Integer value = Integer.valueOf(10);
+
+System.out.println(value); // 10
+```
+
+## 7. 오토 박싱과 오토 언박싱
+
+오토 박싱은 기본형을 래퍼 클래스로 자동 변환하는 기능이다.
+
+```java
+int value = 7;
+
+Integer boxedValue = value;
+```
+
+컴파일러가 다음 코드처럼 바꿔준다고 이해할 수 있다.
+
+```java
+Integer boxedValue = Integer.valueOf(value);
+```
+
+오토 언박싱은 래퍼 클래스를 기본형으로 자동 변환하는 기능이다.
+
+```java
+Integer boxedValue = Integer.valueOf(7);
+
+int unboxedValue = boxedValue;
+```
+
+컴파일러가 다음 코드처럼 바꿔준다고 이해할 수 있다.
+
+```java
+int unboxedValue = boxedValue.intValue();
+```
+
+즉, 오토 박싱과 오토 언박싱은 컴파일러가 개발자 대신 `valueOf()`와 `xxxValue()`를 추가해주는 기능이다.
+
+## 8. 래퍼 클래스 주요 메서드
+
+### valueOf()
+
+래퍼 타입을 반환한다.
+
+숫자와 문자열을 모두 지원한다.
+
+```java
+Integer a = Integer.valueOf(10);
+Integer b = Integer.valueOf("10");
+```
+
+### parseInt()
+
+문자열을 기본형으로 변환한다.
+
+```java
+int value = Integer.parseInt("10");
+```
+
+다른 타입에도 비슷한 메서드가 있다.
+
+```java
+long longValue = Long.parseLong("100");
+double doubleValue = Double.parseDouble("10.5");
+```
+
+### compareTo()
+
+현재 값과 인수로 넘어온 값을 비교한다.
+
+```java
+Integer a = 10;
+Integer b = 20;
+
+int result = a.compareTo(b);
+```
+
+결과는 다음과 같다.
+
+```text
+내 값이 더 크면 양수
+같으면 0
+내 값이 더 작으면 음수
+```
+
+강의에서는 보통 `1`, `0`, `-1`처럼 설명하지만, 실제로는 양수, 0, 음수로 이해하는 것이 더 정확하다.
+
+### sum(), min(), max()
+
+간단한 연산을 제공하는 static 메서드이다.
+
+```java
+int sum = Integer.sum(10, 20);
+int min = Integer.min(10, 20);
+int max = Integer.max(10, 20);
+```
+
+## 9. parseInt()와 valueOf() 차이
+
+`parseInt()`는 기본형을 반환한다.
+
+```java
+int value = Integer.parseInt("10");
+```
+
+`valueOf()`는 래퍼 타입을 반환한다.
+
+```java
+Integer value = Integer.valueOf("10");
+```
+
+정리하면:
+
+```text
+parseInt("10") = int 반환
+valueOf("10") = Integer 반환
+```
+
+필요한 타입에 맞게 선택해서 사용하면 된다.
+
+## 10. 래퍼 클래스 성능
+
+기본형 연산이 래퍼 클래스 연산보다 더 빠르다.
+
+래퍼 클래스는 객체이므로 박싱, 언박싱, 객체 생성 또는 참조 처리 비용이 생길 수 있다.
+
+하지만 일반적인 애플리케이션에서는 이 차이가 큰 문제가 되지 않는 경우가 많다.
+
+CPU 연산을 매우 많이 수행하거나, 수만~수십만 번 이상 반복해서 연산해야 하는 특수한 경우에는 기본형을 사용해 성능을 고려할 수 있다.
+
+그렇지 않은 일반적인 경우에는 유지보수하기 좋은 코드를 먼저 고민하는 것이 좋다.
+
+```text
+일반적인 코드 = 유지보수 우선
+대량 반복 연산 = 기본형 성능 고려
+```
+
+## 11. Class 클래스
+
+`Class` 클래스는 클래스의 정보를 다룰 때 사용한다.
+
+주요 기능은 다음과 같다.
+
+- 클래스 이름 조회
+- 부모 클래스 정보 조회
+- 인터페이스 정보 조회
+- 접근 제한자 정보 조회
+- 필드, 메서드, 생성자 정보 조회
+- 리플렉션을 통한 객체 생성과 메서드 호출
+- 애노테이션 조회
+- 동적 클래스 로딩
+
+예를 들어 객체의 클래스 정보를 얻을 수 있다.
+
+```java
+String str = "hello";
+
+Class<?> clazz = str.getClass();
+
+System.out.println(clazz.getName());
+```
+
+클래스를 이름으로 동적으로 로딩할 수도 있다.
+
+```java
+Class<?> clazz = Class.forName("java.lang.String");
+```
+
+다만 리플렉션은 일반적인 코드보다 복잡하고 성능 비용도 있을 수 있으므로 필요한 경우에 신중하게 사용한다.
+
+## 12. Random 클래스
+
+랜덤 값을 만들 때는 `Math.random()`을 사용할 수도 있지만, `Random` 클래스를 사용하면 더 다양한 형태의 랜덤 값을 만들 수 있다.
+
+```java
+Random random = new Random();
+
+int number = random.nextInt(10); // 0부터 9까지
+boolean flag = random.nextBoolean();
+double value = random.nextDouble();
+```
+
+참고로 `Math.random()`도 내부적으로 랜덤 기능을 사용해 `0.0` 이상 `1.0` 미만의 난수를 반환한다.
+
+```java
+double value = Math.random();
+```
+
+## 13. 헷갈린 점 / 주의할 점
+
+- 기본형은 객체가 아니므로 컬렉션과 제네릭에 직접 사용할 수 없다.
+- 기본형은 `null`을 가질 수 없다.
+- 래퍼 클래스는 기본형 값을 객체처럼 감싼 클래스이다.
+- 래퍼 클래스는 불변 객체이다.
+- `new Integer(10)`은 권장되지 않으며 `Integer.valueOf(10)`을 사용한다.
+- 박싱은 기본형을 래퍼 클래스로 바꾸는 것이다.
+- 언박싱은 래퍼 클래스에서 기본형 값을 꺼내는 것이다.
+- 오토 박싱과 오토 언박싱은 컴파일러가 자동으로 처리한다.
+- 래퍼 클래스의 `==`는 참조값 비교이다.
+- 래퍼 클래스 값 비교는 `equals()`를 사용하는 것이 안전하다.
+- `Integer.valueOf()`의 캐싱 때문에 작은 숫자는 `==`가 true처럼 보일 수 있지만, 여기에 의존하면 안 된다.
+- `parseInt()`는 기본형을 반환하고, `valueOf()`는 래퍼 타입을 반환한다.
+- `compareTo()`는 양수, 0, 음수를 반환한다고 이해하는 것이 정확하다.
+- 성능이 매우 중요한 대량 연산이 아니라면 유지보수하기 좋은 코드를 먼저 고려한다.
+
+## 14. 오늘의 결론
+
+- 래퍼 클래스는 기본형 값을 객체처럼 다루기 위해 사용한다.
+- 컬렉션과 제네릭에서는 기본형 대신 래퍼 클래스를 사용한다.
+- 기본형과 래퍼 클래스 사이에는 박싱과 언박싱이 일어난다.
+- 오토 박싱과 오토 언박싱 덕분에 대부분의 경우 변환 코드를 직접 작성하지 않아도 된다.
+- 래퍼 클래스는 객체이므로 값 비교에는 `equals()`를 사용하는 것이 안전하다.
+- `Class` 클래스는 클래스 메타 정보를 다루고, `Random` 클래스는 다양한 랜덤 값을 만들 때 사용한다.
