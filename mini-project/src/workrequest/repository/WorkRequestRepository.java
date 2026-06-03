@@ -28,14 +28,11 @@ public class WorkRequestRepository {
     }
 
     public void deleteById(Long id) {
-        requests.removeIf(request -> request.getId().equals(id));
-/*
-        for (WorkRequest request : requests) {
-            if (request.getId().equals(id)) {
-                requests.remove(request);
-            }
+        WorkRequest foundRequest = findById(id);
+
+        if (foundRequest != null) {
+            requests.remove(foundRequest);
         }
-*/
     }
 }
 

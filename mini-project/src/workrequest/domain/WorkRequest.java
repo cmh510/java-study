@@ -27,17 +27,13 @@ public class WorkRequest {
         this.title = title;
         this.description = description;
     }
+
+    @Override
+    public String toString() {
+        return "WorkRequest{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                '}';
+    }
 }
-
-// 업무 요청의 데이터를 가진다
-// 업무 요청의 상태를 바꾼다
-// 업무 요청 내용을 수정한다
-
-// id
-// title
-// description
-// status
-// priority
-// dueDate
-// createdAt
-// updatedAt

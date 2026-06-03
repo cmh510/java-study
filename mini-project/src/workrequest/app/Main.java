@@ -15,6 +15,7 @@ public class Main {
         repository.save(request1);
         repository.save(request2);
 
+        System.out.println("=== 전체 조회 ===");
         printRequests(repository);
 
         WorkRequest foundRequest = repository.findById(1L);
@@ -23,16 +24,18 @@ public class Main {
             foundRequest.update("로그인 오류 수정 완료", "비밀번호 검증 로직 수정 필요");
         }
 
+        System.out.println("=== 수정 후 조회 ===");
         printRequests(repository);
 
         repository.deleteById(1L);
 
+        System.out.println("=== 삭제 후 조회 ===");
         printRequests(repository);
     }
 
     private static void printRequests(WorkRequestRepository repository) {
         for (WorkRequest request : repository.findAll()) {
-            System.out.println(request.getId() + " / " + request.getTitle() + " / " + request.getDescription());
+            System.out.println(request);
         }
     }
 }
