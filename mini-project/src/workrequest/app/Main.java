@@ -1,6 +1,7 @@
 package workrequest.app;
 
 import workrequest.domain.WorkRequest;
+import workrequest.exception.WorkRequestNotFoundException;
 import workrequest.repository.WorkRequestRepository;
 
 public class Main {
@@ -19,10 +20,9 @@ public class Main {
         printRequests(repository);
 
         WorkRequest foundRequest = repository.findById(1L);
-
-        if (foundRequest != null) {
-            foundRequest.update("로그인 오류 수정 완료", "비밀번호 검증 로직 수정 필요");
-        }
+        foundRequest.start();
+        foundRequest.update("로그인 오류 수정 완료", "비밀번호 검증 수정 필요");
+        foundRequest.complete();
 
         System.out.println("=== 수정 후 조회 ===");
         printRequests(repository);
@@ -31,6 +31,14 @@ public class Main {
 
         System.out.println("=== 삭제 후 조회 ===");
         printRequests(repository);
+
+        System.out.println("=== 예외 확인 ===");
+
+        try {
+            repository.findById(999L);
+        } catch (WorkRequestNotFoundException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private static void printRequests(WorkRequestRepository repository) {
