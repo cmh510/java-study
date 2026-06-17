@@ -13,7 +13,11 @@ workrequest
  ├─ app
  │   └─ Main
  ├─ domain
- │   └─ WorkRequest
+ │   ├─ WorkRequest
+ │   └─ WorkRequestStatus
+ ├─ exception
+ │   ├─ DuplicateWorkRequestIdException
+ │   └─ WorkRequestNotFoundException
  └─ repository
      └─ WorkRequestRepository
 ```
@@ -166,3 +170,87 @@ Priority
 changeStatus()
 changePriority()
 ```
+
+## 2026-06-18 enum과 exception 적용
+
+### 변경한 내용
+
+- `WorkRequestStatus` enum 추가
+- `WorkRequest`에 `status` 필드 추가
+- `start()`, `complete()` 메서드 추가
+- `WorkRequestNotFoundException` 추가
+- `DuplicateWorkRequestIdException` 추가
+- `findById()`가 `null` 대신 예외를 던지도록 변경
+- `save()`에서 중복 id 저장을 막도록 변경
+- `findAll()`이 내부 리스트 대신 복사본을 반환하도록 변경
+
+### 변경 이유
+
+업무 요청은 요청됨, 진행 중, 완료처럼 정해진 상태를 가진다.
+
+문자열보다 `enum`을 사용하면 정해진 값만 사용할 수 있어 상태 관리가 더 안전하다.
+
+또한 없는 id를 조회하거나 중복 id로 저장하는 상황은 정상 흐름이 아니므로, `null` 반환이나 조용한 무시 대신 예외로 명확하게 표현하도록 변경했다.
+
+### 변경 후 패키지 구조
+
+```text
+workrequest
+ ├─ app
+ │   └─ Main
+ ├─ domain
+ │   ├─ WorkRequest
+ │   └─ WorkRequestStatus
+ ├─ exception
+ │   ├─ DuplicateWorkRequestIdException
+ │   └─ WorkRequestNotFoundException
+ └─ repository
+     └─ WorkRequestRepository
+```
+
+### 변경 후 흐름
+
+업무 요청 생성 시 기본 상태는 `REQUESTED`이다.
+
+```java
+WorkRequest request = new WorkRequest(1L, "로그인 오류 수정", "로그인이 안 됨");
+```
+
+업무 요청을 처리할 때는 다음 흐름으로 상태가 바뀐다.
+
+```java
+WorkRequest foundRequest = repository.findById(1L);
+foundRequest.start();
+foundRequest.update("로그인 오류 수정 완료", "비밀번호 검증 로직 수정 필요");
+foundRequest.complete();
+```
+
+상태 흐름:
+
+```text
+REQUESTED -> IN_PROGRESS -> COMPLETED
+```
+
+없는 id를 조회하면 예외가 발생한다.
+
+```java
+repository.findById(999L);
+```
+
+중복 id로 저장하려고 해도 예외가 발생한다.
+
+```java
+repository.save(new WorkRequest(2L, "중복 요청", "이미 존재하는 id로 저장"));
+```
+
+### 오늘 배운 점
+
+배운 내용을 프로젝트에 모두 넣는 것보다, 현재 요구사항에 자연스럽게 맞는지 판단하는 것이 중요하다.
+
+`enum`은 업무 요청 상태를 표현하는 데 잘 맞았고, `exception`은 잘못된 조회와 저장 상황을 명확하게 표현하는 데 잘 맞았다.
+
+반면 `Priority` enum은 아직 실제 요구사항이 부족하다고 판단해서 보류했다.
+
+### 다음 작업
+
+Service 계층을 추가해서 `Main`이 Repository를 직접 사용하는 구조를 개선한다.
